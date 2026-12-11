@@ -92,7 +92,7 @@ namespace Canducci.Slug.Test
         [TestMethod]
         public void TestNegativeLengthThrows()
         {
-            Assert.ThrowsException<ArgumentOutOfRangeException>(() => "Friend".ToSlug(-1));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => "Friend".ToSlug(-1));
         }
 
         [TestMethod]
