@@ -17,9 +17,14 @@
     <PackageReleaseNotes>- Robust null, punctuation, Unicode and separator handling
 - Word-boundary text limiting
 - Ligature transliteration</PackageReleaseNotes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Canducci.Slug</Description>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="..\README.md">
+      <Pack>True</Pack>
+      <PackagePath></PackagePath>
+    </None>
     <None Include="..\logo.png">
       <Pack>True</Pack>
       <PackagePath></PackagePath>
