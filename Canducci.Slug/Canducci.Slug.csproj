@@ -10,12 +10,13 @@
     <RepositoryType>Git</RepositoryType>
     <PackageTags>Slug Text</PackageTags>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <Version>1.0.4</Version>
-    <AssemblyVersion>1.0.4.0</AssemblyVersion>
+    <Version>1.0.5</Version>
+    <AssemblyVersion>1.0.5.0</AssemblyVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/fulviocanducci/Canducci.Slug</PackageProjectUrl>
-    <PackageReleaseNotes>- Unlimited text example
-- Example with limited text</PackageReleaseNotes>
+    <PackageReleaseNotes>- Robust null, punctuation, Unicode and separator handling
+- Word-boundary text limiting
+- Ligature transliteration</PackageReleaseNotes>
     <Description>Canducci.Slug</Description>
   </PropertyGroup>
   <ItemGroup>

@@ -1,5 +1,5 @@
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using System.Reflection;
 
 namespace Canducci.Slug.Test
 {
@@ -9,55 +9,102 @@ namespace Canducci.Slug.Test
         [TestMethod]
         public void TestSlugTextValue()
         {
-            string text = "Friend Sôuza";
-            string slug = text.ToSlug();
-            Assert.AreEqual("friend-souza", slug);
+            Assert.AreEqual("fulvio-cezar-canducci-dias", "Fúlvio Cezar Canducci Dias".ToSlug());
+            Assert.AreEqual("friend-souza", "Friend Sôuza".ToSlug());
         }
 
         [TestMethod]
-        public void TestSlugExtension()
+        public void TestNullAndEmptyValuesReturnEmptySlug()
         {
-            string item = (string)typeof(SlugExtensions).GetMethod("GenerateSlug",
-                System.Reflection.BindingFlags.NonPublic |
-                System.Reflection.BindingFlags.Static |
-                System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.Public
-            ).Invoke(typeof(SlugExtensions), new object[]{ "Friend Peter Pan", 0 });
-            
-            string result = SlugExtensions.ToSlug("Friend Item 45 Friend");
+            string nullText = null;
 
-            Assert.AreEqual(item, "friend-peter-pan");
-            Assert.AreEqual(result, "friend-item-45-friend");
+            Assert.AreEqual(String.Empty, nullText.ToSlug());
+            Assert.AreEqual(String.Empty, String.Empty.ToSlug());
+            Assert.AreEqual(String.Empty, "   \t\r\n ".ToSlug());
         }
 
         [TestMethod]
-        public void TestSlugExtensionLength()
+        public void TestTextWithOnlyPunctuationOrSymbolsReturnsEmptySlug()
         {
-            string result = SlugExtensions.ToSlug("Friend Item 45 Friend", 11);
-            Assert.AreEqual(result, "friend-item");
+            Assert.AreEqual(String.Empty, "... !!! -- __".ToSlug());
+            Assert.AreEqual(String.Empty, "😀🎉".ToSlug());
         }
 
         [TestMethod]
-        public void TestSlugExtensionLenthChar()
+        public void TestRepeatedAndBoundaryHyphensAreNormalized()
         {
-            string result = SlugExtensions.ToSlug("Friend Item 45 Friend", 11);
-            Assert.AreEqual(result, "friend-item");
+            Assert.AreEqual("my-slug", "- -My--slug- -".ToSlug());
+            Assert.AreEqual("normal", "___normal___".ToSlug());
         }
 
         [TestMethod]
-        public void TestCountChar()
+        public void TestMixedWhitespaceAndSeparatorsBecomeHyphens()
         {
-            string result = "product source main".ToSlug(15);
-            Assert.AreEqual(result, "product-source");
-            Assert.AreEqual(14, result.Length);
+            Assert.AreEqual("ola-mundo-2026-novo", "  Olá\t__Mundo//2026 && Novo  ".ToSlug());
+            Assert.AreEqual("one-two-three", "one...two___three".ToSlug());
         }
 
         [TestMethod]
-        public void TestSlugTextValueNoLength()
+        public void TestLigaturesAndSpecialLatinCharactersAreTransliterated()
         {
-            string text = "Friend Sôuza Friend Peter ...";
-            string slug = text.ToSlug();
-            Assert.AreEqual("friend-souza-friend-peter", slug);
+            Assert.AreEqual("aegir-oeuvre-strasse-lodz", "Ægir œuvre Straße Łódź".ToSlug());
+            Assert.AreEqual("don-take-izmir", "Doñ Tâke İzmir".ToSlug());
+        }
+
+        [TestMethod]
+        public void TestNonLatinUnicodeIsPreserved()
+        {
+            Assert.AreEqual("привет-мир", "Привет мир".ToSlug());
+            Assert.AreEqual("東京-cafe", "東京 Cafe".ToSlug());
+            Assert.AreEqual("γεια-κοσμος", "Γειά κόσμος".ToSlug());
+        }
+
+        [TestMethod]
+        public void TestEmojiAndVariationMarksAreRemoved()
+        {
+            Assert.AreEqual("amor-amigo", "Amor 😍 amigo".ToSlug());
+            Assert.AreEqual("produto-novo", "Produto\uFE0F novo".ToSlug());
+        }
+
+        [TestMethod]
+        public void TestSlugExtensionLengthStopsAtWordBoundary()
+        {
+            Assert.AreEqual("friend-item", "Friend Item 45 Friend".ToSlug(11));
+            Assert.AreEqual("product-source", "product source main".ToSlug(15));
+            Assert.AreEqual("alpha", "Alpha beta gamma".ToSlug(8));
+        }
+
+        [TestMethod]
+        public void TestLengthShorterThanFirstWordUsesSafeCharacterLimit()
+        {
+            string result = "Superlongvalue beta".ToSlug(8);
+
+            Assert.AreEqual("superlon", result);
+            Assert.IsTrue(result.Length <= 8);
+        }
+
+        [TestMethod]
+        public void TestZeroLengthMeansUnlimited()
+        {
+            Assert.AreEqual("friend-item-45-friend", "Friend Item 45 Friend".ToSlug(0));
+        }
+
+        [TestMethod]
+        public void TestNegativeLengthThrows()
+        {
+            Assert.ThrowsException<ArgumentOutOfRangeException>(() => "Friend".ToSlug(-1));
+        }
+
+        [TestMethod]
+        public void TestNumbersRemainInSlug()
+        {
+            Assert.AreEqual("friend-item-45-friend", "Friend Item 45 Friend".ToSlug());
+        }
+
+        [TestMethod]
+        public void TestAmpersandAndSlashDoNotJoinWords()
+        {
+            Assert.AreEqual("c-sharp-dot-net", "C# Sharp _ & / Dot.NET".ToSlug());
         }
     }
 }
